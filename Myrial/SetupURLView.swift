@@ -118,7 +118,7 @@ struct SetupURLView: View {
                             Text("Local Wi-Fi URL")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.secondary)
-                            TextField("http://feldpi.local:8103", text: $localURLText)
+                            TextField("http://myrial.local:8103", text: $localURLText)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled(true)
                                 .keyboardType(.URL)
