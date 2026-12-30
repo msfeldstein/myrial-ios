@@ -12,15 +12,33 @@
 			<key>Title</key>
 			<string>Server</string>
 			<key>FooterText</key>
-			<string>Full address of your Myrial server (e.g. https://myrial.example.com or http://192.168.1.50:3000). You can also triple-finger double-tap in the app to change it.</string>
+			<string>Local URL is used on home Wi-Fi (or discovered automatically via Bonjour _myrial._tcp). Remote URL is used automatically when away from home (e.g. Tailscale). Triple-finger double-tap in the app to change these anytime.</string>
 		</dict>
 		<dict>
 			<key>Type</key>
 			<string>PSTextFieldSpecifier</string>
 			<key>Title</key>
-			<string>Myrial URL</string>
+			<string>Local URL</string>
 			<key>Key</key>
 			<string>myrial_server_url</string>
+			<key>DefaultValue</key>
+			<string></string>
+			<key>IsSecure</key>
+			<false/>
+			<key>KeyboardType</key>
+			<string>URL</string>
+			<key>AutocapitalizationType</key>
+			<string>None</string>
+			<key>AutocorrectionType</key>
+			<string>No</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSTextFieldSpecifier</string>
+			<key>Title</key>
+			<string>Remote URL</string>
+			<key>Key</key>
+			<string>myrial_remote_url</string>
 			<key>DefaultValue</key>
 			<string></string>
 			<key>IsSecure</key>

@@ -26,6 +26,8 @@
 	<true/>
 	<key>MyrialDefaultURL</key>
 	<string>$(MYRIAL_DEFAULT_URL)</string>
+	<key>MyrialRemoteURL</key>
+	<string>$(MYRIAL_REMOTE_URL)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -33,10 +35,14 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_myrial._tcp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Myrial uses the camera when you capture photos or videos to send in chat.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Myrial connects to your Myrial server on the local network.</string>
+	<string>Myrial uses the local network to auto-discover and connect to your Myrial server over Bonjour.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Myrial uses the microphone when you record audio or use voice features.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

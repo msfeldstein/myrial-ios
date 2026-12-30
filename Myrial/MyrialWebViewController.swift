@@ -70,6 +70,8 @@ private extension UIView {
 final class MyrialWebViewController: UIViewController {
     private var serverURL: URL
     var onRequestChangeServer: () -> Void
+    var onRequestFallback: () -> Bool
+    private var didAttemptAutoFallback = false
 
     private var webView: NoAccessoryWebView!
     private var downloadDestinations: [ObjectIdentifier: URL] = [:]
@@ -83,9 +85,14 @@ final class MyrialWebViewController: UIViewController {
             : UIColor.systemBackground
     }
 
-    init(initialURL: URL, onRequestChangeServer: @escaping () -> Void) {
+    init(
+        initialURL: URL,
+        onRequestChangeServer: @escaping () -> Void,
+        onRequestFallback: @escaping () -> Bool
+    ) {
         self.serverURL = initialURL
         self.onRequestChangeServer = onRequestChangeServer
+        self.onRequestFallback = onRequestFallback
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -156,7 +163,7 @@ final class MyrialWebViewController: UIViewController {
 
     private func loadServer() {
         hideError()
-        let request = URLRequest(url: serverURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)
+        let request = URLRequest(url: serverURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 15)
         webView.load(request)
     }
 
@@ -336,6 +343,7 @@ extension MyrialWebViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        didAttemptAutoFallback = false
         hideError()
         self.webView.stripContentViewInputAccessory()
     }
@@ -343,6 +351,12 @@ extension MyrialWebViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let nsError = error as NSError
         guard nsError.code != NSURLErrorCancelled else { return }
+        if !didAttemptAutoFallback {
+            didAttemptAutoFallback = true
+            if onRequestFallback() {
+                return
+            }
+        }
         showError("\(serverURL.absoluteString)\n\n\(error.localizedDescription)")
     }
 
