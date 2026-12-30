@@ -1,0 +1,6 @@
+.DS_Store
+build/
+dist/
+private_keys/
+*.xcodeproj
+ExportOptions.plist

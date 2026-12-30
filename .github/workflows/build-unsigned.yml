@@ -1,0 +1,57 @@
+name: Build Unsigned IPA (SideStore / AltStore)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      myrial_url:
+        description: "Optional default Myrial URL to bake into the app"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Myrial.app
+        env:
+          MYRIAL_URL: ${{ inputs.myrial_url || secrets.MYRIAL_URL || '' }}
+        run: |
+          xcodebuild \
+            -project Myrial.xcodeproj \
+            -scheme Myrial \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            MYRIAL_DEFAULT_URL="$MYRIAL_URL" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -r build/Build/Products/Release-iphoneos/Myrial.app dist/Payload/
+          cd dist
+          zip -qry Myrial-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Myrial-unsigned-ipa
+          path: dist/Myrial-unsigned.ipa
+          retention-days: 30
